@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Order Placed - SimpleShop</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+</head>
+<body class="bg-gray-50">
+    <main class="container mx-auto px-4 py-12">
+        <div id="orderContainer" class="max-w-3xl mx-auto bg-white p-8 rounded-lg shadow">
+            <h1 class="text-2xl font-bold mb-4">Order Confirmation</h1>
+            <div id="orderSummary" class="space-y-4">
+                <!-- Order details will be injected here -->
+                <p class="text-gray-600">Loading order details...</p>
+            </div>
+
+            <div class="mt-6 flex gap-3">
+                <a href="index.html" class="inline-block bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Back to Shop</a>
+                <button id="clearOrder" class="inline-block bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">Clear Saved Order</button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+    function formatDate(iso) {
+        try {
+            const d = new Date(iso);
+            const options = { year:'numeric', month:'long', day:'numeric' };
+            return d.toLocaleDateString(undefined, options) + ' at ' + d.toLocaleTimeString(undefined, { hour:'2-digit', minute:'2-digit' });
+        } catch (e) {
+            return iso;
+        }
+    }
+
+    function renderOrder(order) {
+        if (!order) {
+            document.getElementById('orderSummary').innerHTML = '<p class="text-gray-700">No recent order found. Place an order from the shop first.</p>';
+            return;
+        }
+
+        // Build items list
+        const itemsHtml = order.items.map(it => `
+            <li class="flex justify-between border-b py-2">
+                <span>${it.name} × ${it.quantity}</span>
+                <span>$${(it.price * it.quantity).toFixed(2)}</span>
+            </li>
+        `).join('');
+
+        const html = `
+            <p class="text-gray-700">Thank you! Your order <strong class="text-blue-600">${order.id}</strong> has been placed.</p>
+            <div class="mt-4">
+                <h3 class="font-semibold">Order summary</h3>
+                <ul class="mt-2">${itemsHtml}</ul>
+                <div class="flex justify-between mt-4 border-t pt-3">
+                    <span class="font-semibold">Total</span>
+                    <span class="font-bold text-blue-600">$${order.total.toFixed(2)}</span>
+                </div>
+            </div>
+            <div class="mt-4">
+                <p class="text-gray-600">Order placed on: <strong>${formatDate(order.orderDate)}</strong></p>
+                <p class="text-gray-600">Estimated arrival: <strong>${formatDate(order.arrivalDate)}</strong></p>
+            </div>
+        `;
+
+        document.getElementById('orderSummary').innerHTML = html;
+    }
+
+    // Load lastOrder from localStorage
+    document.addEventListener('DOMContentLoaded', () => {
+        const raw = localStorage.getItem('lastOrder');
+        let order = null;
+        try {
+            order = raw ? JSON.parse(raw) : null;
+        } catch (e) {
+            order = null;
+        }
+        renderOrder(order);
+
+        document.getElementById('clearOrder').addEventListener('click', () => {
+            localStorage.removeItem('lastOrder');
+            alert('Saved order removed.');
+            renderOrder(null);
+        });
+    });
+    </script>
+</body>
+</html>
